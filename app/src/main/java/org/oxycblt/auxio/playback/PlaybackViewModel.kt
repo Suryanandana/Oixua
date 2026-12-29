@@ -65,6 +65,36 @@ constructor(
     private val listSettings: ListSettings,
 ) : ViewModel(), PlaybackStateManager.Listener, PlaybackSettings.Listener {
     private var lastPositionJob: Job? = null
+    private var sleepTimerJob: Job? = null
+    private var lastSleepTimerMinutes = 30
+    private val _sleepTimerRemainingSeconds = MutableStateFlow<Long?>(null)
+    val sleepTimerRemainingSeconds: StateFlow<Long?> = _sleepTimerRemainingSeconds
+
+    /** Start or replace the sleep timer. */
+    fun setSleepTimer(minutes: Int) {
+        lastSleepTimerMinutes = minutes.coerceIn(5, 120)
+        sleepTimerJob?.cancel()
+        sleepTimerJob = viewModelScope.launch {
+            var remaining = lastSleepTimerMinutes.toLong() * 60L
+            _sleepTimerRemainingSeconds.value = remaining
+            while (remaining > 0) {
+                delay(1_000L)
+                remaining--
+                _sleepTimerRemainingSeconds.value = remaining
+            }
+            playbackManager.playing(false)
+            sleepTimerJob = null
+        }
+    }
+
+    fun lastSleepTimerMinutes(): Int = lastSleepTimerMinutes
+
+    /** Cancel the active sleep timer. */
+    fun cancelSleepTimer() {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        _sleepTimerRemainingSeconds.value = null
+    }
 
     /** The currently playing song. */
     val song: StateFlow<Song?>

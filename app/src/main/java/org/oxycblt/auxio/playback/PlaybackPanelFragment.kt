@@ -21,12 +21,18 @@ package org.oxycblt.auxio.playback
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.media.audiofx.AudioEffect
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
@@ -34,8 +40,15 @@ import androidx.core.view.updatePadding
 import androidx.dynamicanimation.animation.SpringForce
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.math.abs
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.oxycblt.auxio.R
 import org.oxycblt.auxio.databinding.FragmentPlaybackPanelBinding
 import org.oxycblt.auxio.detail.DetailViewModel
@@ -181,6 +194,7 @@ class PlaybackPanelFragment :
         collectImmediately(playbackModel.isPlaying, ::updatePlaying)
         collectImmediately(playbackModel.isShuffled, ::updateShuffled)
         collectImmediately(playbackModel.pagerQueue, ::updatePager)
+        collectImmediately(playbackModel.sleepTimerRemainingSeconds, ::updateSleepTimerMenu)
     }
 
     // FIXME: Old code!! Maybe not necessary anymore?
@@ -230,6 +244,10 @@ class PlaybackPanelFragment :
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_sleep_timer) {
+            showSleepTimerDialog()
+            return true
+        }
         if (item.itemId == R.id.action_open_equalizer) {
             // Launch the system equalizer app, if possible.
             L.d("Launching equalizer")
@@ -252,6 +270,181 @@ class PlaybackPanelFragment :
 
         return false
     }
+
+    private fun showSleepTimerDialog() {
+        val context = requireContext()
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val surface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, 0xff202127.toInt())
+        val onSurface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0xfff1eff7.toInt())
+        val secondary = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSecondary, onSurface)
+        val error = MaterialColors.getColor(context, android.R.attr.colorError, secondary)
+        val cancelTimerColor = androidx.core.graphics.ColorUtils.blendARGB(onSurface, error, 0.38f)
+        val currentSeconds = playbackModel.sleepTimerRemainingSeconds.value
+        val initialMinutes = currentSeconds?.let { ((it + 59) / 60).toInt().coerceIn(5, 120) }
+            ?: playbackModel.lastSleepTimerMinutes()
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(24), dp(24), dp(20))
+            background = GradientDrawable().apply {
+                setColor(surface)
+                cornerRadius = dp(30).toFloat()
+            }
+        }
+        val title = TextView(context).apply {
+            text = context.getString(R.string.lbl_sleep_timer)
+            setTextColor(onSurface)
+            textSize = 24f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        root.addView(title, LinearLayout.LayoutParams(-1, -2))
+
+        val indicator = CircularProgressIndicator(context).apply {
+            isIndeterminate = false
+            max = 1000
+            indicatorSize = dp(116)
+            trackThickness = dp(6)
+            setIndicatorColor(secondary)
+            trackColor = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceVariant, 0xff484650.toInt())
+        }
+        val countdown = TextView(context).apply {
+            setTextColor(onSurface)
+            textSize = 23f
+            gravity = Gravity.CENTER
+        }
+        val bedIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_sleep_24)
+            imageTintList = android.content.res.ColorStateList.valueOf(secondary)
+            contentDescription = context.getString(R.string.lbl_sleep_timer)
+        }
+        val statusFrame = FrameLayout(context).apply {
+            addView(indicator, FrameLayout.LayoutParams(dp(116), dp(116), Gravity.CENTER))
+            addView(countdown, FrameLayout.LayoutParams(dp(100), dp(100), Gravity.CENTER))
+            addView(bedIcon, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+            layoutParams = LinearLayout.LayoutParams(-1, dp(136)).apply { topMargin = dp(12) }
+        }
+        root.addView(statusFrame)
+        val stopTimer = TextView(context).apply {
+            text = context.getString(R.string.act_cancel_timer)
+            setTextColor(cancelTimerColor)
+            textSize = 15f
+            gravity = Gravity.CENTER
+            visibility = if (currentSeconds == null) View.GONE else View.VISIBLE
+            val selectableBackground = android.util.TypedValue()
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, selectableBackground, true)
+            setBackgroundResource(selectableBackground.resourceId)
+            setPadding(dp(2), dp(6), dp(2), dp(6))
+            setOnClickListener { playbackModel.cancelSleepTimer() }
+        }
+        val description = TextView(context).apply {
+            setTextColor(onSurface)
+            textSize = 15f
+            gravity = Gravity.CENTER
+        }
+        val descriptionRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, dp(14))
+            addView(description, LinearLayout.LayoutParams(-2, -2))
+            addView(stopTimer, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(2) })
+        }
+        root.addView(descriptionRow, LinearLayout.LayoutParams(-1, -2))
+
+        val valueLabel = TextView(context).apply {
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setTextColor(onSurface)
+            textSize = 18f
+        }
+        val slider = Slider(context).apply {
+            valueFrom = 5f
+            valueTo = 120f
+            stepSize = 5f
+            value = (((initialMinutes + 2) / 5) * 5).coerceIn(5, 120).toFloat()
+            isTickVisible = true
+            setTickActiveTintList(android.content.res.ColorStateList.valueOf(secondary))
+            setTickInactiveTintList(android.content.res.ColorStateList.valueOf(onSurface))
+            setTrackActiveTintList(android.content.res.ColorStateList.valueOf(secondary))
+            setTrackInactiveTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceVariant, 0xff484650.toInt())))
+        }
+        fun updateValue(minutes: Int) {
+            valueLabel.text = context.getString(R.string.lbl_minutes, minutes)
+        }
+        updateValue(slider.value.toInt())
+        slider.addOnChangeListener { _, newValue, _ -> updateValue(newValue.toInt()) }
+        root.addView(valueLabel)
+        root.addView(slider, LinearLayout.LayoutParams(-1, dp(54)))
+        val dialog = android.app.Dialog(context)
+        val actionGroups = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val rightButtons = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        }
+        val cancel = TextView(context).apply {
+            text = context.getString(android.R.string.cancel)
+            setTextColor(secondary)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+        }
+        val confirm = MaterialButton(context).apply {
+            text = context.getString(if (currentSeconds == null) R.string.act_select_time else R.string.act_change_time)
+            setOnClickListener {
+                playbackModel.setSleepTimer(slider.value.toInt())
+                // close without firing the dialog cancel action
+                dialog.dismiss()
+            }
+        }
+        rightButtons.addView(cancel)
+        rightButtons.addView(confirm, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
+        actionGroups.addView(View(context), LinearLayout.LayoutParams(0, dp(48), 1f))
+        actionGroups.addView(rightButtons, LinearLayout.LayoutParams(-2, -2))
+        root.addView(actionGroups, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+
+        dialog.setContentView(root)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((context.resources.displayMetrics.widthPixels - dp(40)).coerceAtMost(dp(480)), -2)
+        }
+        cancel.setOnClickListener { dialog.dismiss() }
+        val activeMinutes = playbackModel.lastSleepTimerMinutes()
+        fun updateCountdown(seconds: Long?) {
+            val active = seconds != null
+            bedIcon.visibility = if (active) View.GONE else View.VISIBLE
+            indicator.visibility = if (active) View.VISIBLE else View.GONE
+            countdown.visibility = if (active) View.VISIBLE else View.GONE
+            stopTimer.visibility = if (active) View.VISIBLE else View.GONE
+            confirm.text = context.getString(if (active) R.string.act_change_time else R.string.act_select_time)
+            if (active) {
+                countdown.text = formatTimer(seconds!!)
+                indicator.progress = ((seconds.toFloat() / (activeMinutes * 60f)) * 1000f).toInt().coerceIn(0, 1000)
+                description.text = context.getString(R.string.lbl_sleep_timer_active_description, ((seconds + 59) / 60).toInt())
+            } else {
+                description.text = context.getString(R.string.lbl_sleep_timer_description)
+            }
+        }
+        updateCountdown(currentSeconds)
+        var countdownJob: Job? = null
+        dialog.setOnShowListener {
+            countdownJob = viewLifecycleOwner.lifecycleScope.launch {
+                playbackModel.sleepTimerRemainingSeconds.collect(::updateCountdown)
+            }
+        }
+        dialog.setOnDismissListener { countdownJob?.cancel() }
+        dialog.show()
+        dialog.window?.setLayout((context.resources.displayMetrics.widthPixels - dp(40)).coerceAtMost(dp(480)), -2)
+    }
+
+    private fun updateSleepTimerMenu(remainingSeconds: Long?) {
+        val item = requireBinding().playbackToolbar.menu.findItem(R.id.action_sleep_timer) ?: return
+        item.title = if (remainingSeconds != null) getString(R.string.lbl_sleep_timer_active)
+            else getString(R.string.lbl_sleep_timer)
+    }
+
+    private fun formatTimer(seconds: Long): String =
+        String.format(java.util.Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60)
 
     override fun onSeekConfirmed(positionDs: Long) {
         playbackModel.seekTo(positionDs)
