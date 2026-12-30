@@ -86,7 +86,7 @@ class UISettingsImpl @Inject constructor(@ApplicationContext context: Context) :
                 // Accents were previously frozen as soon as the OS was updated to android
                 // twelve, as dynamic colors were enabled by default. This is no longer the
                 // case, so we need to re-update the setting to dynamic colors here.
-                accent = 16
+                accent = 17
             }
 
             sharedPreferences.edit {

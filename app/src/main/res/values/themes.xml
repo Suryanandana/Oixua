@@ -783,4 +783,52 @@
         <item name="colorSurfaceContainerHigh">@color/grey_surfaceContainerHigh</item>
         <item name="colorSurfaceContainerHighest">@color/grey_surfaceContainerHighest</item>
     </style>
+    <style name="Theme.Auxio.Oixua" parent="Theme.Auxio.Base">
+        <item name="colorPrimary">@color/oixua_primary</item>
+        <item name="colorOnPrimary">@color/oixua_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/oixua_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/oixua_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/oixua_secondary</item>
+        <item name="colorOnSecondary">@color/oixua_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/oixua_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/oixua_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/oixua_tertiary</item>
+        <item name="colorOnTertiary">@color/oixua_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/oixua_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/oixua_onTertiaryContainer</item>
+        <item name="colorError">@color/oixua_error</item>
+        <item name="colorOnError">@color/oixua_onError</item>
+        <item name="colorErrorContainer">@color/oixua_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/oixua_onErrorContainer</item>
+        <item name="android:colorBackground">@color/oixua_background</item>
+        <item name="colorOnBackground">@color/oixua_onBackground</item>
+        <item name="colorSurface">@color/oixua_surface</item>
+        <item name="colorOnSurface">@color/oixua_onSurface</item>
+        <item name="colorSurfaceVariant">@color/oixua_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/oixua_onSurfaceVariant</item>
+        <item name="colorOutline">@color/oixua_outline</item>
+        <item name="colorOutlineVariant">@color/oixua_outlineVariant</item>
+        <item name="colorSurfaceInverse">@color/oixua_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/oixua_inverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/oixua_inversePrimary</item>
+        <item name="colorPrimaryFixed">@color/oixua_primaryFixed</item>
+        <item name="colorOnPrimaryFixed">@color/oixua_onPrimaryFixed</item>
+        <item name="colorPrimaryFixedDim">@color/oixua_primaryFixedDim</item>
+        <item name="colorOnPrimaryFixedVariant">@color/oixua_onPrimaryFixedVariant</item>
+        <item name="colorSecondaryFixed">@color/oixua_secondaryFixed</item>
+        <item name="colorOnSecondaryFixed">@color/oixua_onSecondaryFixed</item>
+        <item name="colorSecondaryFixedDim">@color/oixua_secondaryFixedDim</item>
+        <item name="colorOnSecondaryFixedVariant">@color/oixua_onSecondaryFixedVariant</item>
+        <item name="colorTertiaryFixed">@color/oixua_tertiaryFixed</item>
+        <item name="colorOnTertiaryFixed">@color/oixua_onTertiaryFixed</item>
+        <item name="colorTertiaryFixedDim">@color/oixua_tertiaryFixedDim</item>
+        <item name="colorOnTertiaryFixedVariant">@color/oixua_onTertiaryFixedVariant</item>
+        <item name="colorSurfaceDim">@color/oixua_surfaceDim</item>
+        <item name="colorSurfaceBright">@color/oixua_surfaceBright</item>
+        <item name="colorSurfaceContainerLowest">@color/oixua_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/oixua_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/oixua_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/oixua_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/oixua_surfaceContainerHighest</item>
+    </style>
 </resources>

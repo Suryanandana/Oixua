@@ -173,4 +173,14 @@
         <item name="colorSurfaceContainerHigh">@color/grey_surfaceContainerHigh_black</item>
         <item name="colorSurfaceContainerHighest">@color/grey_surfaceContainerHighest_black</item>
     </style>
+    <style name="Theme.Auxio.Oixua.Black" parent="Theme.Auxio.Oixua">
+        <item name="colorSurface">@color/oixua_surface_black</item>
+        <item name="colorSurfaceDim">@color/oixua_surfaceDim_black</item>
+        <item name="colorSurfaceBright">@color/oixua_surfaceBright_black</item>
+        <item name="colorSurfaceContainerLowest">@color/oixua_surfaceContainerLowest_black</item>
+        <item name="colorSurfaceContainerLow">@color/oixua_surfaceContainerLow_black</item>
+        <item name="colorSurfaceContainer">@color/oixua_surfaceContainer_black</item>
+        <item name="colorSurfaceContainerHigh">@color/oixua_surfaceContainerHigh_black</item>
+        <item name="colorSurfaceContainerHighest">@color/oixua_surfaceContainerHighest_black</item>
+    </style>
 </resources>

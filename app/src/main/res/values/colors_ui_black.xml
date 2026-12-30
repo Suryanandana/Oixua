@@ -142,4 +142,12 @@
     <color name="grey_surfaceContainer_black">#100f0f</color>
     <color name="grey_surfaceContainerHigh_black">#151515</color>
     <color name="grey_surfaceContainerHighest_black">#1a1a1a</color>
+    <color name="oixua_surface_black">#000000</color>
+    <color name="oixua_surfaceDim_black">#000000</color>
+    <color name="oixua_surfaceBright_black">#181D29</color>
+    <color name="oixua_surfaceContainerLowest_black">#000000</color>
+    <color name="oixua_surfaceContainerLow_black">#0C0F16</color>
+    <color name="oixua_surfaceContainer_black">#10141D</color>
+    <color name="oixua_surfaceContainerHigh_black">#151A25</color>
+    <color name="oixua_surfaceContainerHighest_black">#1B212E</color>
 </resources>
