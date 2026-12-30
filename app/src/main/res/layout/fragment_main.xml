@@ -121,7 +121,7 @@
                     android:id="@+id/queue_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/lbl_queue"
+                    android:text="@string/lbl_drawer_title"
                     android:textAppearance="?attr/textAppearanceLabelLargeEmphasized"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     app:layout_constraintBottom_toBottomOf="@+id/queue_handle"

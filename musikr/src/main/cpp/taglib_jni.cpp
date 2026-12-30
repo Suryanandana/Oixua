@@ -25,6 +25,7 @@
 #include "util.h"
 
 #include "taglib/fileref.h"
+#include "taglib/tpropertymap.h"
 #include "taglib/flacfile.h"
 #include "taglib/mp4file.h"
 #include "taglib/mp4properties.h"
@@ -319,5 +320,25 @@ Java_org_oxycblt_musikr_metadata_TagLibJNI_openNative(JNIEnv *env,
         LOGE("Unable to parse metadata in %s: %s", name.c_str(), e.what());
         delete overriddenFile;
         return metadataResultProviderFailed(env);
+    }
+}
+
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_org_oxycblt_musikr_metadata_TagLibJNI_lyricsNative(JNIEnv *env, jobject, jobject inputStream) {
+    try {
+        JInputStream stream {env, inputStream};
+        TagLib::FileRef file {&stream, false};
+        if (file.isNull() || !file.file()) return nullptr;
+        const auto properties = file.file()->properties();
+        const auto lyrics = properties["LYRICS"];
+        if (lyrics.isEmpty()) return nullptr;
+        const auto text = lyrics.front().to8Bit(true);
+        auto result = env->NewByteArray(static_cast<jsize>(text.size()));
+        if (result) env->SetByteArrayRegion(result, 0, static_cast<jsize>(text.size()),
+                reinterpret_cast<const jbyte *>(text.data()));
+        return result;
+    } catch (const std::exception &e) {
+        LOGE("Unable to read lyrics: %s", e.what());
+        return nullptr;
     }
 }

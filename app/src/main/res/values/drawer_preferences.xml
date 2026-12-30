@@ -1,0 +1,13 @@
+<resources>
+    <string name="set_drawer_default">Queue &amp; lyrics default tab</string>
+    <string name="set_drawer_default_desc">Choose which tab opens when expanding the Queue &amp; lyrics panel in Now playing</string>
+    <string name="lbl_drawer_title">Queue &amp; lyrics</string>
+    <string-array name="drawer_tab_entries">
+        <item>@string/lbl_queue</item>
+        <item>@string/lbl_lyrics</item>
+    </string-array>
+    <string-array name="drawer_tab_values">
+        <item>queue</item>
+        <item>lyrics</item>
+    </string-array>
+</resources>

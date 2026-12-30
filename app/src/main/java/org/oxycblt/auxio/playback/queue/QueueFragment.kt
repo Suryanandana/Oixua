@@ -28,8 +28,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.math.min
+import org.oxycblt.auxio.R
 import org.oxycblt.auxio.databinding.FragmentQueueBinding
 import org.oxycblt.auxio.list.EditClickListListener
+import org.oxycblt.auxio.playback.DrawerTab
+import org.oxycblt.auxio.playback.LyricsSheet
 import org.oxycblt.auxio.playback.PlaybackViewModel
 import org.oxycblt.auxio.ui.ViewBindingFragment
 import org.oxycblt.auxio.util.collectImmediately
@@ -47,11 +50,23 @@ class QueueFragment : ViewBindingFragment<FragmentQueueBinding>(), EditClickList
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val queueAdapter = QueueAdapter(this)
     private var touchHelper: ItemTouchHelper? = null
+    private var lyricsSheet: LyricsSheet? = null
+    private var lyricsView: android.view.View? = null
+    private var lyricsUid: org.oxycblt.musikr.Music.UID? = null
 
     override fun onCreateBinding(inflater: LayoutInflater) = FragmentQueueBinding.inflate(inflater)
 
     override fun onBindingCreated(binding: FragmentQueueBinding, savedInstanceState: Bundle?) {
         super.onBindingCreated(binding, savedInstanceState)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            // The queue sheet adds its expanded offset to the bottom system bar inset.
+            // Use the dispatched value so controls stay above the clipped part of the sheet.
+            val bottom =
+                insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom
+            view.setPadding(0, 0, 0, bottom)
+            insets
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(binding.root)
 
         // --- UI SETUP ---
         binding.queueRecycler.apply {
@@ -82,10 +97,64 @@ class QueueFragment : ViewBindingFragment<FragmentQueueBinding>(), EditClickList
             playbackModel.isPlaying,
             ::updateQueue,
         )
+        lyricsSheet = LyricsSheet(this)
+        binding.tabLyrics.setOnClickListener {
+            playbackModel.song.value?.let(playbackModel::selectLyrics)
+        }
+        binding.tabQueue.setOnClickListener { playbackModel.hideLyrics() }
+        var wideDefaultApplied = false
+        collectImmediately(playbackModel.lyricsRequest, playbackModel.song) { uid, song ->
+            if (
+                !wideDefaultApplied && song != null && resources.configuration.screenWidthDp >= 720
+            ) {
+                wideDefaultApplied = true
+                val prefs =
+                    androidx.preference.PreferenceManager.getDefaultSharedPreferences(
+                        requireContext(),
+                    )
+                if (
+                    uid == null &&
+                        DrawerTab.defaultFor(
+                            prefs.getString("drawer_default_tab", "queue"),
+                            true,
+                        ) == DrawerTab.LYRICS
+                ) {
+                    playbackModel.selectLyrics(song)
+                }
+            }
+            val show = uid != null && uid == song?.uid
+            binding.tabLyrics.isEnabled = song != null
+            binding.panelTabs.check(if (show) R.id.tab_lyrics else R.id.tab_queue)
+            if (show && lyricsUid != uid) {
+                lyricsSheet?.release()
+                lyricsView?.let { binding.queueContent.removeView(it) }
+                lyricsView =
+                    lyricsSheet?.create(requireNotNull(song))?.also {
+                        binding.queueContent.addView(
+                            it,
+                            android.widget.FrameLayout.LayoutParams(-1, -1),
+                        )
+                        it.alpha = 0f
+                        it.animate().alpha(1f).setDuration(200).start()
+                    }
+                lyricsUid = uid
+            } else if (!show) {
+                lyricsSheet?.release()
+                lyricsView?.let { binding.queueContent.removeView(it) }
+                lyricsView = null
+                lyricsUid = null
+            }
+            binding.queueRecycler.isInvisible = show
+            binding.queueDivider.isInvisible = show
+        }
     }
 
     override fun onDestroyBinding(binding: FragmentQueueBinding) {
         super.onDestroyBinding(binding)
+        lyricsSheet?.release()
+        lyricsSheet = null
+        lyricsView = null
+        lyricsUid = null
         touchHelper = null
         binding.queueRecycler.adapter = null
         // Avoid possible race conditions that could cause a bad instruction to be consumed

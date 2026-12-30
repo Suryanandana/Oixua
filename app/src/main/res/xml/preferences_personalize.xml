@@ -5,6 +5,15 @@
 
     <PreferenceCategory app:title="@string/set_display">
 
+        <ListPreference
+            app:key="drawer_default_tab"
+            app:title="@string/set_drawer_default"
+            app:summary="@string/set_drawer_default_desc"
+            app:defaultValue="queue"
+            app:entries="@array/drawer_tab_entries"
+            app:entryValues="@array/drawer_tab_values"
+            app:useSimpleSummaryProvider="false" />
+
         <org.oxycblt.auxio.settings.ui.WrappedDialogPreference
             app:key="@string/set_key_home_tabs"
             app:summary="@string/set_lib_tabs_desc"

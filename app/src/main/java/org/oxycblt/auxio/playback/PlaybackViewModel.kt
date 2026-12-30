@@ -64,6 +64,22 @@ constructor(
     private val commandFactory: PlaybackCommand.Factory,
     private val listSettings: ListSettings,
 ) : ViewModel(), PlaybackStateManager.Listener, PlaybackSettings.Listener {
+    private val _lyricsRequest = MutableStateFlow<org.oxycblt.musikr.Music.UID?>(null)
+    val lyricsRequest: StateFlow<org.oxycblt.musikr.Music.UID?> = _lyricsRequest
+
+    fun showLyrics(song: Song) {
+        selectLyrics(song)
+        openImpl(OpenPanel.QUEUE)
+    }
+
+    fun selectLyrics(song: Song) {
+        _lyricsRequest.value = song.uid
+    }
+
+    fun hideLyrics() {
+        _lyricsRequest.value = null
+    }
+
     private var lastPositionJob: Job? = null
     private var sleepTimerJob: Job? = null
     private var lastSleepTimerMinutes = 30
@@ -676,7 +692,9 @@ constructor(
      * Open the queue panel, assuming that it exists in the current layout, is collapsed, and with
      * the playback panel already being expanded.
      */
-    fun openQueue() = openImpl(OpenPanel.QUEUE)
+    fun openQueue() {
+        openImpl(OpenPanel.QUEUE)
+    }
 
     private fun openImpl(panel: OpenPanel) {
         val existing = openPanel.flow.value

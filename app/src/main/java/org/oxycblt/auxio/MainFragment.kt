@@ -21,6 +21,7 @@ package org.oxycblt.auxio
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import androidx.activity.BackEventCompat
@@ -99,6 +100,7 @@ class MainFragment :
     private var lastCornerSize = Float.NaN
     private var maxScaleXDistance = 0f
     private var sheetRising: Boolean? = null
+    private var lyricsSheetCallback: BackportBottomSheetBehavior.BottomSheetCallback? = null
     @Inject lateinit var uiSettings: UISettings
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -120,6 +122,32 @@ class MainFragment :
         val queueSheetBehavior =
             binding.queueSheet.coordinatorLayoutBehavior as QueueBottomSheetBehavior?
         queueSheetBehavior?.uiSettings = uiSettings
+        if (queueSheetBehavior != null) {
+            var wasCollapsed = true
+            lyricsSheetCallback =
+                object : BackportBottomSheetBehavior.BottomSheetCallback() {
+                        override fun onStateChanged(bottomSheet: View, newState: Int) {
+                            if (newState == BackportBottomSheetBehavior.STATE_COLLAPSED) {
+                                wasCollapsed = true
+                                playbackModel.hideLyrics()
+                            }
+                            if (
+                                newState == BackportBottomSheetBehavior.STATE_DRAGGING &&
+                                    wasCollapsed
+                            ) {
+                                wasCollapsed = false
+                                if (playbackModel.lyricsRequest.value == null) {
+                                    selectDefaultDrawerTab(bottomSheet.context)
+                                }
+                            }
+                            if (newState == BackportBottomSheetBehavior.STATE_EXPANDED)
+                                wasCollapsed = false
+                        }
+
+                        override fun onSlide(bottomSheet: View, slideOffset: Float) {}
+                    }
+                    .also { queueSheetBehavior.addBottomSheetCallback(it) }
+        }
 
         elevationNormal = binding.context.getDimen(MR.dimen.m3_sys_elevation_level1)
 
@@ -154,13 +182,14 @@ class MainFragment :
         )
         ViewCompat.setAccessibilityPaneTitle(
             binding.queueSheet,
-            context.getString(R.string.lbl_queue),
+            context.getString(R.string.lbl_drawer_title),
         )
 
         if (queueSheetBehavior != null) {
             // In portrait mode, set up click listeners on the stacked sheets.
             L.d("Configuring stacked bottom sheets")
             unlikelyToBeNull(binding.queueHandleWrapper).setOnClickListener {
+                selectDefaultDrawerTab(it.context)
                 playbackModel.openQueue()
             }
         } else {
@@ -224,6 +253,20 @@ class MainFragment :
         collectImmediately(playbackModel.openPanel.flow, ::handlePanel)
     }
 
+    private fun selectDefaultDrawerTab(context: android.content.Context) {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        if (
+            org.oxycblt.auxio.playback.DrawerTab.defaultFor(
+                prefs.getString("drawer_default_tab", "queue"),
+                playbackModel.song.value != null,
+            ) == org.oxycblt.auxio.playback.DrawerTab.LYRICS
+        ) {
+            playbackModel.song.value?.let(playbackModel::selectLyrics)
+        } else {
+            playbackModel.hideLyrics()
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         val binding = requireBinding()
@@ -259,6 +302,11 @@ class MainFragment :
 
     override fun onDestroyBinding(binding: FragmentMainBinding) {
         super.onDestroyBinding(binding)
+        lyricsSheetCallback?.let {
+            (binding.queueSheet.coordinatorLayoutBehavior as? QueueBottomSheetBehavior<*>)
+                ?.removeBottomSheetCallback(it)
+        }
+        lyricsSheetCallback = null
         speedDialBackCallback = null
         sheetBackCallback = null
         detailBackCallback = null
@@ -326,6 +374,7 @@ class MainFragment :
 
         if (queueSheetBehavior != null) {
             val queueRatio = max(queueSheetBehavior.calculateSlideOffset(), 0f)
+            binding.queueTitle?.alpha = 1f - queueRatio
             val queueInRatio = max(queueRatio - 0.5f, 0f) * 2
 
             val queueMaxXScaleDelta = maxScaleXDistance / binding.queueSheet.width

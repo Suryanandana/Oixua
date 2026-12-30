@@ -118,6 +118,14 @@
     <string name="lbl_sort_dsc">Descending</string>
 
     <string name="lbl_playback">Now playing</string>
+    <string name="lbl_lyrics">Lyrics</string>
+    <string name="lbl_lyrics_options">Lyrics options</string>
+    <string name="lbl_pause">Pause</string>
+    <string name="lbl_edit_lyrics">Edit lyrics</string>
+    <string name="lbl_fullscreen">Fullscreen</string>
+    <string name="hint_lyrics">Enter lyrics</string>
+    <string name="lbl_show_cover">Show cover</string>
+    <string name="lbl_no_lyrics">No lyrics found</string>
     <string name="lbl_equalizer">Equalizer</string>
     <string name="lbl_sleep_timer">Sleep timer</string>
     <string name="lbl_sleep_timer_countdown">Sleep timer · %1$s</string>

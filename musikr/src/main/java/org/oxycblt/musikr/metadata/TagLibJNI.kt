@@ -38,5 +38,16 @@ internal object TagLibJNI {
         return tag
     }
 
+    fun lyrics(name: String, fis: FileInputStream): String? {
+        val stream = NativeInputStream(name, fis)
+        return try {
+            lyricsNative(stream)?.toString(Charsets.UTF_8)?.takeIf { it.isNotBlank() }
+        } finally {
+            stream.close()
+        }
+    }
+
+    private external fun lyricsNative(inputStream: NativeInputStream): ByteArray?
+
     private external fun openNative(inputStream: NativeInputStream): MetadataResult
 }
