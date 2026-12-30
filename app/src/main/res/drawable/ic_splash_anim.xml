@@ -7,160 +7,119 @@
             android:height="432dp"
             android:viewportWidth="432"
             android:viewportHeight="432">
-            <group
-                android:name="bg"
-                android:pivotX="56"
-                android:pivotY="56">
-                <path
-                    android:fillColor="#00000000"
-                    android:strokeColor="#00000000"
-                    android:pathData="M 408,216
-A 192,192 0 0 1 216,408 192,192 0 0 1 24,216 192,192 0 0 1 216,24 192,192 0 0 1 408,216
-Z" />
-            </group>
 
             <group
-                android:scaleX="8.5"
-                android:scaleY="8.5"
-                android:translateX="114"
-                android:translateY="114">
+                android:scaleX="2.48"
+                android:scaleY="2.48"
+                android:translateX="82.08"
+                android:translateY="85.55">
+                <!-- Headphone arc -->
                 <path
+                    android:name="headphone_arc"
                     android:fillColor="@android:color/transparent"
-                    android:pathData="M13 4l4 4m-4-4v13m0 0l-3 3-3-3 3-3"
-                    android:strokeWidth="2"
-                    android:strokeColor="#80808080"
-                    android:strokeLineCap="round"
-                    android:strokeLineJoin="round" />
-            </group>
+                    android:pathData="M21,58 A33,33 0 0,1 87,58"
+                    android:strokeWidth="6.2"
+                    android:strokeColor="#BAEF40"
+                    android:strokeLineCap="round" />
 
-            <group
-                android:scaleX="8.5"
-                android:scaleY="8.5"
-                android:translateX="114"
-                android:translateY="114">
+                <!-- Left earcup -->
                 <path
-                    android:name="base"
+                    android:name="earcup_left"
+                    android:fillColor="#BAEF40"
+                    android:pathData="M18,49 C22.5,49 25.5,52.5 25.5,57 L25.5,69 C25.5,73.5 22.5,77 18,77 C13,77 10.5,71.5 10.5,63 C10.5,54.5 13,49 18,49 Z" />
+
+                <!-- Right earcup -->
+                <path
+                    android:name="earcup_right"
+                    android:fillColor="#BAEF40"
+                    android:pathData="M90,49 C95,49 97.5,54.5 97.5,63 C97.5,71.5 95,77 90,77 C85.5,77 82.5,73.5 82.5,69 L82.5,57 C82.5,52.5 85.5,49 90,49 Z" />
+
+                <!-- Equalizer bars (7 symmetric pill bars, animated with subtle pulse) -->
+                <path
+                    android:name="eq_outer"
                     android:fillColor="@android:color/transparent"
-                    android:pathData="m 13,17 -3,3 -3,-3 3,-3"
+                    android:pathData="M31.5,59.5 V66.5 M76.5,59.5 V66.5"
                     android:strokeWidth="0"
-                    android:strokeColor="#004894"
-                    android:strokeLineCap="round"
-                    android:strokeLineJoin="round" />
-            </group>
-
-            <group
-                android:scaleX="8.5"
-                android:scaleY="8.5"
-                android:translateX="114"
-                android:translateY="114">
-
+                    android:strokeColor="#BAEF40"
+                    android:strokeLineCap="round" />
                 <path
-                    android:name="lower_stem"
+                    android:name="eq_mid_outer"
                     android:fillColor="@android:color/transparent"
-                    android:pathData="M 13,10.5 V 17"
+                    android:pathData="M39,55.5 V70.5 M69,55.5 V70.5"
                     android:strokeWidth="0"
-                    android:strokeColor="#1a61ae"
-                    android:strokeLineCap="round"
-                    android:strokeLineJoin="round" />
-            </group>
-
-            <group
-                android:scaleX="8.5"
-                android:scaleY="8.5"
-                android:translateX="114"
-                android:translateY="114">
-
+                    android:strokeColor="#BAEF40"
+                    android:strokeLineCap="round" />
                 <path
-                    android:name="upper_stem"
+                    android:name="eq_mid_inner"
                     android:fillColor="@android:color/transparent"
-                    android:pathData="m 13,4v 6.5"
+                    android:pathData="M46.5,50.5 V75.5 M61.5,50.5 V75.5"
                     android:strokeWidth="0"
-                    android:strokeColor="#357ac9"
-                    android:strokeLineCap="round"
-                    android:strokeLineJoin="round" />
-            </group>
-
-            <group
-                android:scaleX="8.5"
-                android:scaleY="8.5"
-                android:translateX="114"
-                android:translateY="114">
-
+                    android:strokeColor="#BAEF40"
+                    android:strokeLineCap="round" />
                 <path
-                    android:name="tail"
+                    android:name="eq_center"
                     android:fillColor="@android:color/transparent"
-                    android:pathData="m 13,4 4,4"
+                    android:pathData="M54,44.5 V81.5"
                     android:strokeWidth="0"
-                    android:strokeColor="#5093e4"
-                    android:strokeLineCap="round"
-                    android:strokeLineJoin="round" />
+                    android:strokeColor="#BAEF40"
+                    android:strokeLineCap="round" />
             </group>
         </vector>
     </aapt:attr>
-    <target android:name="bg">
+
+    <target android:name="eq_center">
         <aapt:attr name="android:animation">
-            <set />
-        </aapt:attr>
-    </target>
-    <target android:name="tail">
-        <aapt:attr name="android:animation">
-            <set>
-                <objectAnimator
-                    android:duration="850"
-                    android:interpolator="@interpolator/m3_sys_motion_easing_emphasized_decelerate"
-                    android:propertyName="strokeWidth"
-                    android:startOffset="150"
-                    android:valueFrom="0"
-                    android:valueTo="2"
-                    android:valueType="floatType"
-                    tools:ignore="PrivateResource" />
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="upper_stem">
-        <aapt:attr name="android:animation">
-            <set>
-                <objectAnimator
-                    android:duration="850"
-                    android:interpolator="@interpolator/m3_sys_motion_easing_emphasized_decelerate"
-                    android:propertyName="strokeWidth"
-                    android:startOffset="150"
-                    android:valueFrom="0"
-                    android:valueTo="2"
-                    android:valueType="floatType"
-                    tools:ignore="PrivateResource" />
-            </set>
+            <objectAnimator
+                android:duration="450"
+                android:interpolator="@interpolator/m3_sys_motion_easing_emphasized_decelerate"
+                android:propertyName="strokeWidth"
+                android:startOffset="100"
+                android:valueFrom="0"
+                android:valueTo="3.6"
+                android:valueType="floatType"
+                tools:ignore="PrivateResource" />
         </aapt:attr>
     </target>
 
-    <target android:name="lower_stem">
+    <target android:name="eq_mid_inner">
         <aapt:attr name="android:animation">
-            <set>
-                <objectAnimator
-                    android:duration="850"
-                    android:interpolator="@interpolator/m3_sys_motion_easing_emphasized_decelerate"
-                    android:propertyName="strokeWidth"
-                    android:startOffset="150"
-                    android:valueFrom="0"
-                    android:valueTo="2"
-                    android:valueType="floatType"
-                    tools:ignore="PrivateResource" />
-            </set>
+            <objectAnimator
+                android:duration="450"
+                android:interpolator="@interpolator/m3_sys_motion_easing_emphasized_decelerate"
+                android:propertyName="strokeWidth"
+                android:startOffset="180"
+                android:valueFrom="0"
+                android:valueTo="3.6"
+                android:valueType="floatType"
+                tools:ignore="PrivateResource" />
         </aapt:attr>
     </target>
-    <target android:name="base">
+
+    <target android:name="eq_mid_outer">
         <aapt:attr name="android:animation">
-            <set>
-                <objectAnimator
-                    android:duration="850"
-                    android:interpolator="@interpolator/m3_sys_motion_easing_emphasized_decelerate"
-                    android:propertyName="strokeWidth"
-                    android:startOffset="150"
-                    android:valueFrom="0"
-                    android:valueTo="2"
-                    android:valueType="floatType"
-                    tools:ignore="PrivateResource" />
-            </set>
+            <objectAnimator
+                android:duration="450"
+                android:interpolator="@interpolator/m3_sys_motion_easing_emphasized_decelerate"
+                android:propertyName="strokeWidth"
+                android:startOffset="260"
+                android:valueFrom="0"
+                android:valueTo="3.6"
+                android:valueType="floatType"
+                tools:ignore="PrivateResource" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="eq_outer">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="450"
+                android:interpolator="@interpolator/m3_sys_motion_easing_emphasized_decelerate"
+                android:propertyName="strokeWidth"
+                android:startOffset="340"
+                android:valueFrom="0"
+                android:valueTo="3.6"
+                android:valueType="floatType"
+                tools:ignore="PrivateResource" />
         </aapt:attr>
     </target>
 </animated-vector>

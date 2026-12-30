@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -5,37 +6,35 @@
     android:viewportHeight="108">
 
     <group
-        android:scaleX="2.835"
-        android:scaleY="2.835"
-        android:translateX="19.98"
-        android:translateY="19.98">
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:translateY="1.4">
+        <!-- Headphone arc -->
         <path
             android:fillColor="@android:color/transparent"
-            android:pathData="m 13,17 -3,3 -3,-3 3,-3"
-            android:strokeWidth="2"
-            android:strokeColor="#004894"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
+            android:pathData="M21,58 A33,33 0 0,1 87,58"
+            android:strokeWidth="6.2"
+            android:strokeColor="#BAEF40"
+            android:strokeLineCap="round" />
+
+        <!-- Left earcup -->
+        <path
+            android:fillColor="#BAEF40"
+            android:pathData="M18,49 C22.5,49 25.5,52.5 25.5,57 L25.5,69 C25.5,73.5 22.5,77 18,77 C13,77 10.5,71.5 10.5,63 C10.5,54.5 13,49 18,49 Z" />
+
+        <!-- Right earcup -->
+        <path
+            android:fillColor="#BAEF40"
+            android:pathData="M90,49 C95,49 97.5,54.5 97.5,63 C97.5,71.5 95,77 90,77 C85.5,77 82.5,73.5 82.5,69 L82.5,57 C82.5,52.5 85.5,49 90,49 Z" />
+
+        <!-- Equalizer bars (7 symmetric pill bars) -->
         <path
             android:fillColor="@android:color/transparent"
-            android:pathData="M 13,10.5 V 17"
-            android:strokeWidth="2"
-            android:strokeColor="#1a61ae"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-        <path
-            android:fillColor="@android:color/transparent"
-            android:pathData="m 13,4v 6.5"
-            android:strokeWidth="2"
-            android:strokeColor="#357ac9"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-        <path
-            android:fillColor="@android:color/transparent"
-            android:pathData="m 13,4 4,4"
-            android:strokeWidth="2"
-            android:strokeColor="#5093e4"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
+            android:pathData="M31.5,59.5 V66.5 M39,55.5 V70.5 M46.5,50.5 V75.5 M54,44.5 V81.5 M61.5,50.5 V75.5 M69,55.5 V70.5 M76.5,59.5 V66.5"
+            android:strokeWidth="3.6"
+            android:strokeColor="#BAEF40"
+            android:strokeLineCap="round" />
     </group>
 </vector>
