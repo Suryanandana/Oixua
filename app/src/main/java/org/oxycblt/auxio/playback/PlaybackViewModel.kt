@@ -81,42 +81,24 @@ constructor(
     }
 
     private var lastPositionJob: Job? = null
-    private var sleepTimerJob: Job? = null
-    private var lastSleepTimerMinutes = 30
-    private val _sleepTimerRemainingSeconds = MutableStateFlow<Long?>(null)
-    val sleepTimerRemainingSeconds: StateFlow<Long?> = _sleepTimerRemainingSeconds
+    private val sleepTimer = SleepTimer(viewModelScope) { playbackManager.playing(false) }
+    val sleepTimerRemainingSeconds: StateFlow<Long?> = sleepTimer.remainingSeconds
 
     /** Start or replace the sleep timer. */
     fun setSleepTimer(minutes: Int) {
-        lastSleepTimerMinutes = minutes.coerceIn(5, 120)
-        sleepTimerJob?.cancel()
-        sleepTimerJob = viewModelScope.launch {
-            var remaining = lastSleepTimerMinutes.toLong() * 60L
-            _sleepTimerRemainingSeconds.value = remaining
-            while (remaining > 0) {
-                delay(1_000L)
-                remaining--
-                _sleepTimerRemainingSeconds.value = remaining
-            }
-            playbackManager.playing(false)
-            sleepTimerJob = null
-        }
+        sleepTimer.start(minutes)
     }
 
-    fun lastSleepTimerMinutes(): Int = lastSleepTimerMinutes
+    fun lastSleepTimerMinutes(): Int = sleepTimer.lastMinutes()
 
     /** Cancel the active sleep timer. */
     fun cancelSleepTimer() {
-        sleepTimerJob?.cancel()
-        sleepTimerJob = null
-        _sleepTimerRemainingSeconds.value = null
+        sleepTimer.cancel()
     }
 
     /** Reset a finished (0s) sleep timer back to idle once acknowledged. */
     fun clearFinishedSleepTimer() {
-        if (_sleepTimerRemainingSeconds.value == 0L) {
-            _sleepTimerRemainingSeconds.value = null
-        }
+        sleepTimer.clearFinished()
     }
 
     /** The currently playing song. */
