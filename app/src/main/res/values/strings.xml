@@ -124,10 +124,14 @@
     <string name="lbl_sleep_timer_active">Sleep timer · Active</string>
     <string name="lbl_sleep_timer_description">Music will stop after the selected time.</string>
     <string name="lbl_sleep_timer_active_description">Music will stop in %1$d minutes.</string>
+    <string name="lbl_sleep_timer_done_description">Sleep timer finished.</string>
+    <string name="lbl_sleep_timer_off">Off</string>
+    <string name="lbl_sleep_timer_done">Done</string>
     <string name="act_change_time">Change time</string>
     <string name="act_select_time">Select time</string>
     <string name="lbl_minutes">%1$d minutes</string>
     <string name="act_cancel_timer">Cancel timer</string>
+    <string name="lbl_close">Close</string>
     <string name="lbl_play">Play</string>
     <string name="lbl_shuffle">Shuffle</string>
 

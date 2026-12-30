@@ -96,6 +96,13 @@ constructor(
         _sleepTimerRemainingSeconds.value = null
     }
 
+    /** Reset a finished (0s) sleep timer back to idle once acknowledged. */
+    fun clearFinishedSleepTimer() {
+        if (_sleepTimerRemainingSeconds.value == 0L) {
+            _sleepTimerRemainingSeconds.value = null
+        }
+    }
+
     /** The currently playing song. */
     val song: StateFlow<Song?>
         field = MutableStateFlow<Song?>(null)

@@ -21,21 +21,22 @@ package org.oxycblt.auxio.playback
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.graphics.drawable.GradientDrawable
 import android.media.audiofx.AudioEffect
 import android.os.Build
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.updatePadding
 import androidx.dynamicanimation.animation.SpringForce
 import androidx.fragment.app.activityViewModels
@@ -43,8 +44,12 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.divider.MaterialDivider
 import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.slider.LabelFormatter
 import com.google.android.material.slider.Slider
+import com.google.android.material.slider.TickVisibilityMode
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.math.abs
 import kotlinx.coroutines.Job
@@ -275,21 +280,20 @@ class PlaybackPanelFragment :
         val context = requireContext()
         val density = context.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
-        val surface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, 0xff202127.toInt())
         val onSurface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0xfff1eff7.toInt())
+        val primary = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, onSurface)
+        val onPrimary = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnPrimary, 0xff003259.toInt())
         val secondary = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSecondary, onSurface)
+        val secondaryContainer = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSecondaryContainer, 0xff3c4858.toInt())
+        val onSecondaryContainer = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSecondaryContainer, onSurface)
         val error = MaterialColors.getColor(context, android.R.attr.colorError, secondary)
         val cancelTimerColor = androidx.core.graphics.ColorUtils.blendARGB(onSurface, error, 0.38f)
         val currentSeconds = playbackModel.sleepTimerRemainingSeconds.value
-        val initialMinutes = currentSeconds?.let { ((it + 59) / 60).toInt().coerceIn(5, 120) }
+        val initialMinutes = currentSeconds?.takeIf { it > 0L }?.let { ((it + 59) / 60).toInt().coerceIn(5, 120) }
             ?: playbackModel.lastSleepTimerMinutes()
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(24), dp(24), dp(20))
-            background = GradientDrawable().apply {
-                setColor(surface)
-                cornerRadius = dp(30).toFloat()
-            }
         }
         val title = TextView(context).apply {
             text = context.getString(R.string.lbl_sleep_timer)
@@ -299,11 +303,20 @@ class PlaybackPanelFragment :
         }
         root.addView(title, LinearLayout.LayoutParams(-1, -2))
 
+        val waveAmplitudePx = context.resources.getDimensionPixelSize(R.dimen.progress_amplitude)
+        val wavelengthPx = context.resources.getDimensionPixelSize(R.dimen.progress_wavelength)
+        val waveSpeedPx = context.resources.getDimensionPixelSize(R.dimen.progress_wave_speed)
         val indicator = CircularProgressIndicator(context).apply {
             isIndeterminate = false
             max = 1000
-            indicatorSize = dp(116)
+            indicatorSize = dp(120)
             trackThickness = dp(6)
+            trackCornerRadius = dp(3)
+            waveAmplitude = waveAmplitudePx
+            setWavelength(wavelengthPx)
+            waveSpeed = waveSpeedPx
+            setWaveAmplitudeRampProgressMin(0f)
+            setWaveAmplitudeRampProgressMax(1f)
             setIndicatorColor(secondary)
             trackColor = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceVariant, 0xff484650.toInt())
         }
@@ -312,24 +325,21 @@ class PlaybackPanelFragment :
             textSize = 23f
             gravity = Gravity.CENTER
         }
-        val bedIcon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_sleep_24)
-            imageTintList = android.content.res.ColorStateList.valueOf(secondary)
-            contentDescription = context.getString(R.string.lbl_sleep_timer)
-        }
         val statusFrame = FrameLayout(context).apply {
-            addView(indicator, FrameLayout.LayoutParams(dp(116), dp(116), Gravity.CENTER))
+            addView(indicator, FrameLayout.LayoutParams(dp(120), dp(120), Gravity.CENTER))
             addView(countdown, FrameLayout.LayoutParams(dp(100), dp(100), Gravity.CENTER))
-            addView(bedIcon, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
             layoutParams = LinearLayout.LayoutParams(-1, dp(136)).apply { topMargin = dp(12) }
         }
         root.addView(statusFrame)
         val stopTimer = TextView(context).apply {
+            id = View.generateViewId()
             text = context.getString(R.string.act_cancel_timer)
             setTextColor(cancelTimerColor)
-            textSize = 15f
+            textSize = 13f
+            maxLines = 1
+            isSingleLine = true
             gravity = Gravity.CENTER
-            visibility = if (currentSeconds == null) View.GONE else View.VISIBLE
+            visibility = if (currentSeconds != null && currentSeconds > 0L) View.VISIBLE else View.GONE
             val selectableBackground = android.util.TypedValue()
             context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, selectableBackground, true)
             setBackgroundResource(selectableBackground.resourceId)
@@ -337,18 +347,55 @@ class PlaybackPanelFragment :
             setOnClickListener { playbackModel.cancelSleepTimer() }
         }
         val description = TextView(context).apply {
+            id = View.generateViewId()
             setTextColor(onSurface)
-            textSize = 15f
+            textSize = 13f
+            ellipsize = TextUtils.TruncateAt.END
             gravity = Gravity.CENTER
+            setPadding(0, dp(6), 0, dp(6))
         }
-        val descriptionRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(0, dp(8), 0, dp(14))
-            addView(description, LinearLayout.LayoutParams(-2, -2))
-            addView(stopTimer, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(2) })
+        val descriptionRow = ConstraintLayout(context).apply {
+            setPadding(0, dp(2), 0, dp(8))
+            addView(
+                description,
+                ConstraintLayout.LayoutParams(
+                    ConstraintLayout.LayoutParams.WRAP_CONTENT,
+                    ConstraintLayout.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    constrainedWidth = true
+                    horizontalChainStyle = ConstraintLayout.LayoutParams.CHAIN_PACKED
+                    horizontalBias = 0.5f
+                    startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+                    endToStart = stopTimer.id
+                    topToTop = ConstraintLayout.LayoutParams.PARENT_ID
+                    bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+                },
+            )
+            addView(
+                stopTimer,
+                ConstraintLayout.LayoutParams(
+                    ConstraintLayout.LayoutParams.WRAP_CONTENT,
+                    ConstraintLayout.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    marginStart = dp(2)
+                    startToEnd = description.id
+                    endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+                    baselineToBaseline = description.id
+                },
+            )
         }
         root.addView(descriptionRow, LinearLayout.LayoutParams(-1, -2))
+
+        val divider = MaterialDivider(context).apply {
+            dividerThickness = dp(1)
+        }
+        root.addView(
+            divider,
+            LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(4)
+                bottomMargin = dp(14)
+            },
+        )
 
         val valueLabel = TextView(context).apply {
             textAlignment = View.TEXT_ALIGNMENT_CENTER
@@ -360,11 +407,22 @@ class PlaybackPanelFragment :
             valueTo = 120f
             stepSize = 5f
             value = (((initialMinutes + 2) / 5) * 5).coerceIn(5, 120).toFloat()
-            isTickVisible = true
-            setTickActiveTintList(android.content.res.ColorStateList.valueOf(secondary))
-            setTickInactiveTintList(android.content.res.ColorStateList.valueOf(onSurface))
-            setTrackActiveTintList(android.content.res.ColorStateList.valueOf(secondary))
-            setTrackInactiveTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceVariant, 0xff484650.toInt())))
+            labelBehavior = LabelFormatter.LABEL_GONE
+            tickVisibilityMode = TickVisibilityMode.TICK_VISIBILITY_AUTO_LIMIT
+            tickActiveRadius = dp(2)
+            tickInactiveRadius = dp(2)
+            trackHeight = dp(16)
+            trackCornerSize = dp(8)
+            trackInsideCornerSize = dp(2)
+            thumbWidth = dp(4)
+            thumbHeight = dp(44)
+            thumbTrackGapSize = dp(6)
+            trackStopIndicatorSize = 0
+            thumbTintList = android.content.res.ColorStateList.valueOf(primary)
+            trackActiveTintList = android.content.res.ColorStateList.valueOf(primary)
+            trackInactiveTintList = android.content.res.ColorStateList.valueOf(secondaryContainer)
+            tickActiveTintList = android.content.res.ColorStateList.valueOf(onPrimary)
+            tickInactiveTintList = android.content.res.ColorStateList.valueOf(onSecondaryContainer)
         }
         fun updateValue(minutes: Int) {
             valueLabel.text = context.getString(R.string.lbl_minutes, minutes)
@@ -372,8 +430,8 @@ class PlaybackPanelFragment :
         updateValue(slider.value.toInt())
         slider.addOnChangeListener { _, newValue, _ -> updateValue(newValue.toInt()) }
         root.addView(valueLabel)
-        root.addView(slider, LinearLayout.LayoutParams(-1, dp(54)))
-        val dialog = android.app.Dialog(context)
+        root.addView(slider, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT))
+        lateinit var dialog: AlertDialog
         val actionGroups = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -383,18 +441,16 @@ class PlaybackPanelFragment :
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
         }
         val cancel = TextView(context).apply {
-            text = context.getString(android.R.string.cancel)
+            text = context.getString(R.string.lbl_close)
             setTextColor(secondary)
             textSize = 14f
             gravity = Gravity.CENTER
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
         val confirm = MaterialButton(context).apply {
-            text = context.getString(if (currentSeconds == null) R.string.act_select_time else R.string.act_change_time)
+            text = context.getString(if (currentSeconds != null && currentSeconds > 0L) R.string.act_change_time else R.string.act_select_time)
             setOnClickListener {
                 playbackModel.setSleepTimer(slider.value.toInt())
-                // close without firing the dialog cancel action
-                dialog.dismiss()
             }
         }
         rightButtons.addView(cancel)
@@ -403,26 +459,41 @@ class PlaybackPanelFragment :
         actionGroups.addView(rightButtons, LinearLayout.LayoutParams(-2, -2))
         root.addView(actionGroups, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
-        dialog.setContentView(root)
-        dialog.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout((context.resources.displayMetrics.widthPixels - dp(40)).coerceAtMost(dp(480)), -2)
-        }
+        dialog = MaterialAlertDialogBuilder(context)
+            .setView(root)
+            .create()
+        val dialogWidth = (context.resources.displayMetrics.widthPixels - dp(20)).coerceAtMost(dp(500))
+        dialog.window?.setLayout(dialogWidth, -2)
         cancel.setOnClickListener { dialog.dismiss() }
-        val activeMinutes = playbackModel.lastSleepTimerMinutes()
         fun updateCountdown(seconds: Long?) {
-            val active = seconds != null
-            bedIcon.visibility = if (active) View.GONE else View.VISIBLE
-            indicator.visibility = if (active) View.VISIBLE else View.GONE
-            countdown.visibility = if (active) View.VISIBLE else View.GONE
+            val active = seconds != null && seconds > 0L
+            val done = seconds == 0L
             stopTimer.visibility = if (active) View.VISIBLE else View.GONE
             confirm.text = context.getString(if (active) R.string.act_change_time else R.string.act_select_time)
-            if (active) {
-                countdown.text = formatTimer(seconds!!)
-                indicator.progress = ((seconds.toFloat() / (activeMinutes * 60f)) * 1000f).toInt().coerceIn(0, 1000)
-                description.text = context.getString(R.string.lbl_sleep_timer_active_description, ((seconds + 59) / 60).toInt())
-            } else {
-                description.text = context.getString(R.string.lbl_sleep_timer_description)
+            when {
+                active -> {
+                    val remaining = seconds!!
+                    countdown.text = formatTimer(remaining)
+                    val activeMinutes = playbackModel.lastSleepTimerMinutes()
+                    indicator.waveAmplitude = waveAmplitudePx
+                    indicator.progress = ((remaining.toFloat() / (activeMinutes * 60f)) * 1000f).toInt().coerceIn(0, 1000)
+                    description.maxLines = 1
+                    description.text = context.getString(R.string.lbl_sleep_timer_active_description, ((remaining + 59) / 60).toInt())
+                }
+                done -> {
+                    countdown.text = context.getString(R.string.lbl_sleep_timer_done)
+                    indicator.waveAmplitude = 0
+                    indicator.progress = 0
+                    description.maxLines = 2
+                    description.text = context.getString(R.string.lbl_sleep_timer_done_description)
+                }
+                else -> {
+                    countdown.text = context.getString(R.string.lbl_sleep_timer_off)
+                    indicator.waveAmplitude = 0
+                    indicator.progress = 0
+                    description.maxLines = 2
+                    description.text = context.getString(R.string.lbl_sleep_timer_description)
+                }
             }
         }
         updateCountdown(currentSeconds)
@@ -432,14 +503,17 @@ class PlaybackPanelFragment :
                 playbackModel.sleepTimerRemainingSeconds.collect(::updateCountdown)
             }
         }
-        dialog.setOnDismissListener { countdownJob?.cancel() }
+        dialog.setOnDismissListener {
+            countdownJob?.cancel()
+            playbackModel.clearFinishedSleepTimer()
+        }
         dialog.show()
-        dialog.window?.setLayout((context.resources.displayMetrics.widthPixels - dp(40)).coerceAtMost(dp(480)), -2)
+        dialog.window?.setLayout(dialogWidth, -2)
     }
 
     private fun updateSleepTimerMenu(remainingSeconds: Long?) {
         val item = requireBinding().playbackToolbar.menu.findItem(R.id.action_sleep_timer) ?: return
-        item.title = if (remainingSeconds != null) getString(R.string.lbl_sleep_timer_active)
+        item.title = if (remainingSeconds != null && remainingSeconds > 0L) getString(R.string.lbl_sleep_timer_active)
             else getString(R.string.lbl_sleep_timer)
     }
 
